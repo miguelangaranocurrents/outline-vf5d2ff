@@ -82,10 +82,18 @@ export default function markdownItCheckbox(md: MarkdownIt): void {
             break;
           }
         }
+        // Stop at the first close for this list. It may already have been
+        // converted when a sibling checkbox item in the same list was handled,
+        // so don't walk on to the close of a following list.
         for (let k = i + 1; k < tokens.length; k++) {
-          if (tokens[k].level === listLevel && isListClose(tokens[k])) {
-            tokens[k].type = "checkbox_list_close";
-            break;
+          if (tokens[k].level === listLevel) {
+            if (isListClose(tokens[k])) {
+              tokens[k].type = "checkbox_list_close";
+              break;
+            }
+            if (tokens[k].type === "checkbox_list_close") {
+              break;
+            }
           }
         }
 
